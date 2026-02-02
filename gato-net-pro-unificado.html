@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GATO-NET/PRO — Painel Técnico & Modo Cliente</title>
+
+  <style>
+    :root{
+      --bg:#050b14;
+      --accent:#00eaff;
+      --accent-2:#003cff;
+      --card-bg:rgba(0,30,50,.95);
+      --good:#00ff9c;
+      --warn:#ffc107;
+      --bad:#ff5252;
+      --radius:12px;
+      --font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      font-family:var(--font);
+      color:var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+    }
+    header{
+      background:linear-gradient(90deg,var(--accent-2),var(--accent));
+      padding:18px;
+      text-align:center;
+      font-size:20px;
+      color:#000;
+      font-weight:700;
+    }
+    .wrap{max-width:980px;margin:18px auto;padding:12px}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 360px;
+      gap:16px;
+    }
+    @media (max-width:880px){ .grid{grid-template-columns:1fr} }
+
+    .panel{
+      background:var(--card-bg);
+      border:1px solid var(--accent);
+      border-radius:14px;
+      padding:12px;
+      box-shadow:0 0 18px #00eaff55;
+    }
+    .controls{display:flex;flex-direction:column;gap:10px}
+    .btn{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:var(--radius);
+      background:var(--accent);
+      color:#000;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .card-header{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-weight:700}
+    .card-content{padding:8px;font-size:14px;display:none}
+    .visible{display:block}
+    .muted{opacity:.9}
+    .good{color:var(--good)}
+    .warn{color:var(--warn)}
+    .bad{color:var(--bad)}
+    .action{margin-top:8px;padding:6px 10px;border-radius:8px;border:none;cursor:pointer}
+    .block{background:var(--bad);color:#fff}
+    .plans{display:flex;flex-direction:column;gap:12px}
+    .plan{border:1px solid var(--accent);border-radius:12px;padding:12px;box-shadow:0 0 12px #00eaff44}
+    .plan h3{margin:0;color:var(--accent)}
+    .price{font-size:18px;font-weight:700;color:#fff}
+    .footer{text-align:center;margin:18px 0;font-size:13px;padding:8px;color:var(--accent)}
+    /* Accessibility focus */
+    button:focus, a:focus { outline:3px solid #00c6d6; outline-offset:2px }
+  </style>
+</head>
+<body>
+  <header role="banner">🚀 GATO-NET/PRO — Painel Técnico ISP</header>
+
+  <main class="wrap" role="main">
+    <div class="grid">
+      <!-- Left column: Tools -->
+      <section aria-label="Painel de ferramentas" class="panel">
+        <div class="controls" id="controls">
+          <button class="btn" data-target="ia">🤖 IA Assistente</button>
+          <button class="btn" data-target="diag">🛠 Diagnóstico</button>
+          <button class="btn" data-target="wifi">📡 Alcance Wi-Fi</button>
+          <button class="btn" data-target="devices">📱 Dispositivos</button>
+          <button class="btn" data-target="ports">🌐 Portas</button>
+          <button class="btn" id="openRouter">🔐 Painel do Roteador</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="panel" id="ia" aria-hidden="true">
+            <div class="card-header">IA Assistente</div>
+            <div class="card-content" id="iaContent" aria-live="polite"></div>
+          </div>
+
+          <div class="panel" id="diag" aria-hidden="true" style="margin-top:10px">
+            <div class="card-header">Diagnóstico Automático</div>
+            <div class="card-content" id="diagContent"></div>
+          </div>
+
+          <div class="panel" id="wifi" aria-hidden="true" style="margin-top:10px">
+            <div class="card-header">Medição de Sinal</div>
+            <div class="card-content" id="wifiContent"></div>
+          </div>
+
+          <div class="panel" id="devices" aria-hidden="true" style="margin-top:10px">
+            <div class="card-header">Rede Local</div>
+            <div class="card-content" id="devicesContent"></div>
+          </div>
+
+          <div class="panel" id="ports" aria-hidden="true" style="margin-top:10px">
+            <div class="card-header">Scanner de Portas</div>
+            <div class="card-content" id="portsContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right column: Customer mode / Plans -->
+      <aside class="panel" aria-label="Modo Cliente Feliz">
+        <h2 style="margin-top:0;color:var(--accent)">😊 MODO CLIENTE FELIZ</h2>
+        <div class="plans" id="plansList">
+          <div class="plan">
+            <h3>📦 Plano Médio</h3>
+            <div class="price">💰 R$ 50,00 / mês</div>
+            <div class="muted">⚡ Ideal para redes sociais, vídeos e uso diário</div>
+            <button class="btn plan-select" data-plan="Plano Médio" style="margin-top:8px">Escolher Plano</button>
+          </div>
+
+          <div class="plan">
+            <h3>🚀 Plano Alta Velocidade</h3>
+            <div class="price">💰 R$ 70,00 / mês</div>
+            <div class="muted">⚡ Streaming, jogos online e múltiplos dispositivos</div>
+            <button class="btn plan-select" data-plan="Alta Velocidade" style="margin-top:8px">Escolher Plano</button>
+          </div>
+
+          <div class="plan">
+            <h3>🔥 Plano Super Alta Velocidade</h3>
+            <div class="price">💰 R$ 80,00 / mês</div>
+            <div class="muted">⚡ Máxima performance, casas grandes e Wi-Fi estável</div>
+            <button class="btn plan-select" data-plan="Super Alta Velocidade" style="margin-top:8px">Escolher Plano</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">💻 Obrigado por Sua Colaboração — <strong>By Jessstrategy Company</strong></div>
+  </main>
+
+  <script>
+    // Script organizado, evita poluir global
+    (function(){
+      // helpers
+      const $ = sel => document.querySelector(sel);
+      const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+      // Toggle panels
+      function togglePanel(id){
+        const panel = document.getElementById(id);
+        const content = panel.querySelector('.card-content');
+        const isVisible = content.classList.contains('visible');
+        // hide all card-contents first (optional)
+        $$('.card-content').forEach(c=>{
+          c.classList.remove('visible');
+          c.parentElement.setAttribute('aria-hidden','true');
+        });
+        if(!isVisible){
+          content.classList.add('visible');
+          panel.setAttribute('aria-hidden','false');
+          // call initializer if exists
+          const fn = initializers[id];
+          if(typeof fn === 'function') fn();
+        }
+      }
+
+      // Initializers for each panel
+      const initializers = {
+        ia: iniciarIA,
+        diag: iniciarDiag,
+        wifi: iniciarWifi,
+        devices: iniciarDevices,
+        ports: iniciarPorts
+      };
+
+      // Wire up buttons
+      $$('#controls button[data-target]').forEach(btn=>{
+        btn.addEventListener('click', ()=> togglePanel(btn.dataset.target));
+      });
+      $('#openRouter').addEventListener('click', ()=> window.open('http://192.168.0.1','_blank'));
+
+      // Plan selection
+      $$('.plan-select').forEach(b=>{
+        b.addEventListener('click', ()=> {
+          const plan = b.dataset.plan;
+          // In production, replace alert with modal + server call
+          alert('Plano selecionado: ' + plan + '\nUm atendente pode finalizar a ativação.');
+        });
+      });
+
+      // Implementations (safe DOM updates)
+      function iniciarIA(){
+        const c = $('#iaContent');
+        c.innerHTML = ''; // clear
+        appendLine(c, '🤖 IA INICIADA');
+        const erros = [
+          {erro:'Canal Wi-Fi congestionado', impacto:'Lentidão e quedas', caminho:'Wireless → Canal → Automático'},
+          {erro:'Senha fraca', impacto:'Risco de invasão', caminho:'Wireless → Segurança → WPA2/WPA3'},
+          {erro:'TELNET ativo (porta 23)', impacto:'Acesso não autorizado', caminho:'Firewall → Serviços → Desativar TELNET'},
+          {erro:'DNS não otimizado', impacto:'Navegação lenta', caminho:'WAN → DNS → 1.1.1.1 / 8.8.8.8'}
+        ];
+        // show lines gradually
+        erros.forEach((e,i)=>{
+          setTimeout(()=>{
+            appendLine(c, `⚠ ${e.erro}`);
+            appendLine(c, `🔍 Impacto: ${e.impacto}`);
+            appendLine(c, `🛠 Caminho: ${e.caminho}`);
+            appendBlank(c);
+          }, i * 900);
+        });
+        setTimeout(()=> appendLine(c, '✅ Diagnóstico completo finalizado'), erros.length*900 + 400);
+      }
+
+      function iniciarDiag(){
+        const c = $('#diagContent');
+        c.innerHTML = '';
+        appendHTML(c, `<div class="warn">⚠ Canal congestionado</div>`);
+        appendHTML(c, `<div class="bad">❌ Senha Wi-Fi fraca</div>`);
+        appendHTML(c, `<hr style="border:none;border-top:1px solid #00eaff22">`);
+        appendLine(c, '✔ Solução: Canal automático');
+        appendLine(c, '✔ WPA2/WPA3 recomendado');
+      }
+
+      function iniciarWifi(){
+        const c = $('#wifiContent');
+        c.innerHTML = '';
+        appendLine(c, '📶 Intensidade do Sinal');
+        appendBlank(c);
+        appendHTML(c, `<div class="good">5m → Excelente</div>`);
+        appendHTML(c, `<div class="warn">15m → Bom</div>`);
+        appendHTML(c, `<div class="bad">30m → Fraco</div>`);
+      }
+
+      function iniciarDevices(){
+        const c = $('#devicesContent');
+        c.innerHTML = '';
+        appendLine(c, '📱 Android-A23 ');
+        const blockBtn = document.createElement('button');
+        blockBtn.className = 'action block';
+        blockBtn.textContent = 'Bloquear';
+        blockBtn.addEventListener('click', ()=> {
+          // example: show feedback — replace with real network action
+          if(confirm('Bloquear dispositivo Android-A23?')){
+            appendLine(c, '🔒 Android-A23 bloqueado (simulado)');
+          }
+        });
+        c.appendChild(blockBtn);
+        appendBlank(c);
+        appendLine(c, '📺 SmartTV-LG');
+        appendLine(c, '💻 PC-Windows');
+        appendBlank(c);
+        appendLine(c, '🔐 Controle via Filtro MAC');
+      }
+
+      function iniciarPorts(){
+        const c = $('#portsContent');
+        c.innerHTML = '';
+        appendHTML(c, `80 HTTP → <span class="good">OK</span>`);
+        appendHTML(c, `<br>443 HTTPS → <span class="good">OK</span>`);
+        appendHTML(c, `<br>23 TELNET → <span class="bad">RISCO</span>`);
+        appendBlank(c);
+        appendLine(c, '⚠ Recomenda-se desativar');
+      }
+
+      // Small DOM helpers (avoid injecting untrusted content)
+      function appendLine(container, text){
+        const p = document.createElement('div');
+        p.textContent = text;
+        container.appendChild(p);
+      }
+      function appendBlank(container){ container.appendChild(document.createElement('br')) }
+      function appendHTML(container, html){
+        // Use only for trusted strings created by code above
+        const span = document.createElement('div');
+        span.innerHTML = html;
+        container.appendChild(span);
+      }
+
+      // Expose nothing global
+    })();
+  </script>
+</body>
+</html>
